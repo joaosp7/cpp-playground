@@ -12,8 +12,8 @@ int get_user_input(){
 }
 
 int main(){
-  int input = get_user_input();
-  int doubled = double_input(input);
+  int input { get_user_input() };
+  int doubled { double_input(input) } ;
   std::cout << "The double of " << input << " is: " << doubled << '\n';
    return 0;
 } 
