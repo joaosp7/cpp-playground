@@ -1,10 +1,12 @@
 CXX      := clang++
-CXXFLAGS := -std=c++23 -Wall -Wextra -O2
+OPT      := -O2
+CXXFLAGS := -std=c++23 -Wall -Wextra $(OPT)
 
 # Strip trailing .cpp extension if the user provided it (e.g., FILE=foo.cpp -> foo)
 BASENAME := $(basename $(FILE))
 SRC      := $(BASENAME).cpp
 TARGET   := temp_$(BASENAME)
+BUILDDIR := build
 
 # Check that FILE parameter was provided
 check-file:
@@ -24,4 +26,21 @@ run: check-file
 	rm -f $(TARGET); \
 	exit $$EXIT_CODE
 
-.PHONY: run check-file
+# Compile only, keeping the executable in build/
+build: check-file
+	@mkdir -p $(BUILDDIR)
+	@$(CXX) $(CXXFLAGS) $(SRC) -o $(BUILDDIR)/$(BASENAME)
+	@echo "Built $(BUILDDIR)/$(BASENAME)"
+
+# Generate Intel-syntax assembly in build/ (with the .cfi_* lines removed)
+asm: check-file
+	@mkdir -p $(BUILDDIR)
+	@$(CXX) $(CXXFLAGS) -S -masm=intel $(SRC) -o $(BUILDDIR)/$(BASENAME).s
+	@sed -i '/^\s*\.cfi_/d' $(BUILDDIR)/$(BASENAME).s
+	@echo "Assembly written to $(BUILDDIR)/$(BASENAME).s"
+
+# Remove everything in build/
+clean:
+	rm -rf $(BUILDDIR)
+
+.PHONY: run build asm clean check-file
